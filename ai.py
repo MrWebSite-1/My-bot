@@ -5,7 +5,8 @@ gen() vazifalari:
   ro'yxat oxirida bo'lsa zaxira, boshida bo'lsa (yengil vazifalar) birinchi bo'ladi.
 - Gemma ga JSON rejimi va xavfsizlik sozlamalari yuborilmaydi (qo'llab-quvvatlanmasligi mumkin);
   system instruction rad etilsa, u birinchi xabarga qo'shib yuboriladi.
-- Gemma xato bersa vaqtincha o'tkazib yuboriladi (429: 1 daqiqa, boshqa xato: 30 daqiqa).
+- Gemma xato bersa vaqtincha o'tkazib yuboriladi (429/503: 1 daqiqa, timeout: 2 daqiqa, boshqa xato: 30 daqiqa).
+- Gemma 503 (band) bersa qayta urinilmaydi; Gemma kutish vaqti 20 s, Gemini 30 s (env AI_TIMEOUT).
 - Bir vaqtda ko'pi bilan MAX_CONC ta so'rov (guruh + lichka + relay to'qnashmasin).
 - Har so'rovga vaqt chegarasi (TIMEOUT soniya): osilib qolmaydi.
 - 503/500 bo'lsa bir marta qisqa kutib qayta urinish, keyin keyingi model.
@@ -27,7 +28,8 @@ SAFETY = [
               "HARM_CATEGORY_DANGEROUS_CONTENT")]
 
 MAX_CONC = 2        # bir vaqtda ko'pi bilan shuncha so'rov
-TIMEOUT = 40        # bitta so'rov uchun soniya
+TIMEOUT = int(os.environ.get("AI_TIMEOUT", "30"))   # bitta so'rov uchun soniya (Gemini)
+GEMMA_TIMEOUT = 20  # Gemma uchun qisqaroq: band bo'lsa tez keyingi modelga o'tamiz
 RETRY_WAIT = 5      # 503 dan keyin kutish
 _SEM = asyncio.Semaphore(MAX_CONC)
 _RR = itertools.count()
@@ -96,11 +98,15 @@ def _fix_tail(kw):
     return True
 
 
+def _tmo(model):
+    return GEMMA_TIMEOUT if _is_gemma(model) else TIMEOUT
+
+
 async def _call(model, kw):
     async with _SEM:
         return await asyncio.wait_for(
             client.aio.models.generate_content(model=model, **kw),
-            timeout=TIMEOUT)
+            timeout=_tmo(model))
 
 
 async def gen(models=None, **kw):
@@ -138,6 +144,10 @@ async def gen(models=None, **kw):
                     print("LIMIT, keyingi model:", model, s_[:80])
                     if gem:
                         _COOL[model] = time.time() + 60
+                    break
+                if gem and any(k in s_ for k in ("503", "UNAVAILABLE", "500")):
+                    print("GEMMA band (503), keyingi model:", model, s_[:60])
+                    _COOL[model] = time.time() + 60
                     break
                 if any(k in s_ for k in ("503", "UNAVAILABLE", "500")):
                     print("QAYTA URINISH:", model, s_[:80])
