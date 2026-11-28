@@ -119,8 +119,7 @@ CHAT_OK = filters.UpdateType.MESSAGE & _PRIV
 
 FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
-# Gemma 4 (Gemini API ichida, limiti katta). Faqat ZAXIRA va yengil 
-vazifalar uchun.
+# Gemma 4 (Gemini API ichida, limiti katta). Faqat ZAXIRA va yengil vazifalar uchun.
 # O'chirish: GEMMA_MODEL=off
 _gm = os.environ.get("GEMMA_MODEL", "gemma-4-31b-it").strip()
 GEMMA = [] if _gm.lower() in ("", "off", "0", "yoq") else [_gm]
