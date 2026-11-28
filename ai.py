@@ -42,7 +42,7 @@ def _is_gemma(m):
 
 def _order(models):
     """Gemini'larni aylantirib yuklamani taqsimlaydi; Gemma'lar o'z o'rnida (boshida yoki oxirida)."""
-    models = list(models)
+    models = list(dict.fromkeys(models))      # takrorlar olib tashlanadi (CHAT_MODEL=gemma bo'lsa ham)
     now = time.time()
     ms = [m for m in models if _COOL.get(m, 0) <= now] or models
     g = [m for m in ms if _is_gemma(m)]
