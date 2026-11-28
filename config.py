@@ -119,13 +119,22 @@ CHAT_OK = filters.UpdateType.MESSAGE & _PRIV
 
 FALLBACKS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
+# Gemma 4 (Gemini API ichida, limiti katta). Faqat ZAXIRA va yengil 
+vazifalar uchun.
+# O'chirish: GEMMA_MODEL=off
+_gm = os.environ.get("GEMMA_MODEL", "gemma-4-31b-it").strip()
+GEMMA = [] if _gm.lower() in ("", "off", "0", "yoq") else [_gm]
+
+SAFE_MODELS = FALLBACKS + GEMMA
+LIGHT_MODELS = GEMMA + FALLBACKS
+
 _cm = os.environ.get("CHAT_MODEL", "").strip()
 
-CHAT_MODELS = ([_cm] if _cm else []) + FALLBACKS
+CHAT_MODELS = ([_cm] if _cm else []) + SAFE_MODELS
 
 # Bot-bot va sizsiz gaplashuv uchun (ixtiyoriy yengilroq model: PEER_MODEL env)
 _pm = os.environ.get("PEER_MODEL", "").strip()
-PEER_MODELS = ([_pm] if _pm else []) + FALLBACKS
+PEER_MODELS = ([_pm] if _pm else []) + SAFE_MODELS
 
 # Botning o'zi yozish rejasi: kuniga necha marta, qaysi soatlar oralig'ida,
 # ikki xabar orasida kamida necha daqiqa
