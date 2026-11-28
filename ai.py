@@ -111,8 +111,10 @@ async def gen(models=None, **kw):
         fold = False
         for attempt in range(2):
             try:
+                t0 = time.time()
                 resp = await _call(model, _gemma_kw(kw, fold) if gem else kw)
                 if (resp.text or "").strip():
+                    print("MODEL OK:", model, str(round(time.time() - t0, 1)) + "s")
                     return resp
                 fr = None
                 try:
