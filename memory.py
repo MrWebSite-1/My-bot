@@ -5,7 +5,7 @@ from datetime import datetime
 from google.genai import types
 from ai import gen
 from character import NAME
-from config import TZ, FALLBACKS, EXTRACT_EVERY, SUMMARY_EVERY
+from config import TZ, FALLBACKS, SAFE_MODELS, LIGHT_MODELS, EXTRACT_EVERY, SUMMARY_EVERY
 from utils import tier_of, with_tier, is_peer_line
 from database import (get_recent, list_facts, update_fact, del_fact,
                       save_fact, get_summary, set_summary, count_user)
@@ -76,7 +76,7 @@ async def update_facts(cid):
         "Mavjud faktlar:\n" + old +
         "\n\nFoydalanuvchi xabarlari:\n" + text)
     r = await gen(
-        models=FALLBACKS[::-1], contents=prompt,
+        models=FALLBACKS[::-1] + SAFE_MODELS[len(FALLBACKS):], contents=prompt,
         config=types.GenerateContentConfig(
             response_mime_type="application/json"))
     try:
@@ -130,7 +130,7 @@ async def make_summary(cid):
         "narsalarni yozma. Faqat xulosa matnini qaytar.\n\n"
         "Oldingi xulosa: " + (old or "(yo'q)") +
         "\n\nYangi suhbat:\n" + text)
-    r = await gen(models=FALLBACKS[::-1], contents=prompt)
+    r = await gen(models=LIGHT_MODELS, contents=prompt)
     out = (r.text or "").strip()
     if out:
         await asyncio.to_thread(set_summary, cid, out[:1500])

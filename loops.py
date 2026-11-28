@@ -21,7 +21,7 @@ from utils import (KUNOXI_TAG, style_text, mood_text, time_text, order_facts,
 from images import find_photos
 from relay import auto_tick
 from ai import gen, SAFETY
-from config import FALLBACKS
+from config import FALLBACKS, SAFE_MODELS, LIGHT_MODELS
 from database import messages_between, save_fact, del_fact, count_user_messages
 from database import BOT_OPEN_TAG, ASK_TAG
 from google.genai import types
@@ -116,7 +116,7 @@ async def kun_oxiri(app, cid):
               "haqida gaplashdik va ertaga uchun yengil, bosimsiz bir so'z. "
               "Ro'yxat, sarlavha yo'q. Faqat matn.\n\n" + convo)
     try:
-        r = await gen(models=FALLBACKS, contents=[types.Content(
+        r = await gen(models=SAFE_MODELS, contents=[types.Content(
             role="user", parts=[types.Part(text=prompt)])],
             config=types.GenerateContentConfig(
                 temperature=0.8, safety_settings=SAFETY))
@@ -178,7 +178,7 @@ async def ensure_digest(cid, frows):
               "Sog'liq, kasallik, dori, pul va moliya haqidagi gaplarni yozma. "
               "Faqat matn.\n\n" + convo)
     try:
-        r = await gen(models=FALLBACKS, contents=[types.Content(
+        r = await gen(models=LIGHT_MODELS, contents=[types.Content(
             role="user", parts=[types.Part(text=prompt)])],
             config=types.GenerateContentConfig(
                 temperature=0.3, safety_settings=SAFETY))
