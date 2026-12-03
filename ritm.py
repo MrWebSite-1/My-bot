@@ -7,6 +7,7 @@ import random, time
 from datetime import datetime
 from config import TZ
 from character import NAME
+from til import is_english
 
 PRE_P = 0.12          # qisqa oldingi xabar ehtimoli
 PRE_GAP_S = 20 * 60   # ikki oldingi xabar orasi eng kami (soniya)
@@ -15,6 +16,12 @@ PRE = {
              "hmm, qiziq...", "bir daqiqa, o'ylayapman"],
     "Makima": ["hm, kutib tur.", "bir soniya.", "o'ylab olay.", "hmm...",
                "to'xta, o'ylayman."],
+}
+PRE_EN = {
+    "Reze": ["hm, hold on 🤔", "wait, lemme think...", "oh, one sec 🙈",
+             "hmm, interesting...", "give me a minute, thinking"],
+    "Makima": ["hm, wait.", "one second.", "let me think.", "hmm...",
+               "hold on, thinking."],
 }
 _LAST = {}
 
@@ -55,5 +62,9 @@ def want_pre(cid, msg, answer, vm, now_s=None):
     return True
 
 
-def pre_text():
+def pre_text(msg=None):
+    """Oldingi qisqa xabar: foydalanuvchi inglizcha yozgan bo'lsa inglizcha."""
+    t = (getattr(msg, "text", None) or "") if msg is not None else ""
+    if t and is_english(t):
+        return random.choice(PRE_EN.get(NAME) or PRE_EN["Reze"])
     return random.choice(PRE.get(NAME) or PRE["Reze"])

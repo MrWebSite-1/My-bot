@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from google.genai import types
 from telegram import ReactionTypeEmoji
 from ai import gen, SAFETY
-from character import BASE, RULES
+from character import BASE, RULES, LANG_RULE, FIX_RULE
+from til import lang_note
 from database import set_open_topic, clear_open_topics
 from config import (TZ, UTC_FMT, REPEATS, CHAT_MODELS, IMAGES_ON, STICKER_PRIMARY_P)
 from utils import choose_sticker, sticker_prompt
@@ -78,6 +79,9 @@ async def build_system(cid, st, pack, msg, vm, frows, state=None, mood_over=None
         system += ("\n\nOldingi suhbatlar xulosasi (faqat "
                    "kontekst uchun, o'zing qayta eslatib "
                    "turma):\n" + summ)
+    system += LANG_RULE
+    if st.get("fix_mode") is not False:
+        system += FIX_RULE
     return system
 
 
@@ -459,6 +463,10 @@ async def _handle_core(update, ctx, gx):
         q_ = quoted_text(msg)
         if q_:
             parts = [types.Part(text=q_)] + list(parts)
+        # javob tili: xabar tilini kodda aniqlab, modelga qat'iy eslatma beramiz
+        note_ = lang_note(msg.text or msg.caption, history)
+        if note_:
+            parts = list(parts) + [types.Part(text=note_)]
         contents.append(types.Content(role="user", parts=parts))
 
         # 3) Gemini
@@ -484,13 +492,14 @@ async def _handle_core(update, ctx, gx):
         extra = await apply_reminder(cid, rem)
         extra += await apply_memory(cid, mem, frows)
         state_val = (parse_json(r.text) or {}).get("state")
+        fix_text = (parse_json(r.text) or {}).get("fix")
         await apply_state(cid, state_val)
         await react_to(msg, ctx, (parse_json(r.text) or {}).get("reaction"))
 
         # 5) yuborish va saqlash
         if cid > 0 and ritm.want_pre(cid, msg, answer, vm):
             try:   # ba'zan avval juda qisqa "hm, kutgin", keyin asosiy gap
-                await ctx.bot.send_message(cid, ritm.pre_text())
+                await ctx.bot.send_message(cid, ritm.pre_text(msg))
                 await asyncio.sleep(random.uniform(1.5, 3.0))
             except Exception as e:
                 print("RITM xato:", e)
@@ -506,20 +515,31 @@ async def _handle_core(update, ctx, gx):
             _j = parse_json(r.text) or {}
             anim.on_reply(cid, answer, user_text, stk, _j.get("reaction"),
                           today_mood(raw_facts), speech)
+        if (cid > 0 and st.get("fix_mode") is not False
+                and isinstance(fix_text, str) and fix_text.strip()):
+            try:   # inglizcha xato tuzatishi: alohida xabar, tarixga tushmaydi
+                await ctx.bot.send_message(cid, "✏️ " + fix_text.strip()[:300])
+            except Exception as e:
+                print("FIX xato:", e)
         await asyncio.to_thread(save_msg, cid, "user", user_text)
         await asyncio.to_thread(save_msg, cid, "model", answer)
         if cid > 0:  # faqat lichka
             import re as _re
             low_ = (user_text or "").lower()
             if any(k in low_ for k in ("bo'ldi", "xayr", "qo'yib tur",
-                                       "kerak emas", "mavzuni yop")):
+                                       "kerak emas", "mavzuni yop",
+                                       "enough", "bye", "never mind",
+                                       "nevermind", "drop it", "not now")):
                 await asyncio.to_thread(clear_open_topics, cid)  # egasi yopdi
             parts_ = _re.split(r"(?<=[.!?])\s+", (answer or "").strip())
             qs = [p_ for p_ in parts_ if p_.rstrip().endswith("?")]
             last = qs[-1] if qs else ""
             sensitive = _re.search(
                 r"kasal|dori|og'ri|shifokor|o'lim|yo'qot|depress|xafa|"
-                r"yig'la|qarz|pul|ajrash|uyqu|qiyin", user_text + " " + last, _re.I)
+                r"yig'la|qarz|pul|ajrash|uyqu|qiyin|"
+                r"sick|medicine|\bpain\b|doctor|\bdeath\b|\bdied\b|depress|"
+                r"\bsad\b|\bcry|\bdebt|\bmoney\b|divorce|insomnia|\bsleep|"
+                r"hard time", user_text + " " + last, _re.I)
             if last and not sensitive:
                 await asyncio.to_thread(set_open_topic, cid, last[:120])
         if group_b and sent is not None:
