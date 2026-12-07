@@ -194,7 +194,7 @@ async def deep_turn(update, ctx, st):
                 for r, t in s["msgs"]]
     contents.append(types.Content(role="user", parts=[types.Part(text=text)]))
     cfg = types.GenerateContentConfig(
-        system_instruction=system, temperature=0.9, safety_settings=SAFETY)
+        system_instruction=system, safety_settings=SAFETY)  # Gemini 3.x: temperature berilmaydi
     try:
         r = await gen(models=DEEP_MODELS, contents=contents, config=cfg)
         answer = (r.text or "").strip()
