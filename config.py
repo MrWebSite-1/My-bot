@@ -153,3 +153,17 @@ PEER_NAME = os.environ.get("PEER_NAME", "").strip()
 
 ANIM_SECRET = os.environ.get("ANIM_SECRET", "").strip()
 ANIM_ORIGIN = os.environ.get("ANIM_ORIGIN", "").strip().rstrip("/")
+
+
+# ---- Chuqur suhbat rejimi (chuqur.py) ----
+# DEEP_MODEL bo'lmasa CHAT_MODEL ishlatiladi; ikkalasi ham bo'lmasa rejim yoqilmaydi.
+# Zaxira (flash-lite, Gemma) ATAYIN ishlatilmaydi: sifat tushmasin.
+_dm = (os.environ.get("DEEP_MODEL", "").strip()
+       or os.environ.get("CHAT_MODEL", "").strip())
+DEEP_MODELS = [_dm] if _dm else []
+try:
+    DEEP_DAILY = max(1, int(os.environ.get("DEEP_DAILY", "20")))
+except ValueError:
+    DEEP_DAILY = 20
+# Favqulodda yordam matni (ixtiyoriy), masalan "Favqulodda xizmat: 112". O'zingiz tekshirib yozing.
+CRISIS_LINE = os.environ.get("CRISIS_LINE", "").strip()

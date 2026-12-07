@@ -24,5 +24,14 @@
 | Baza so'rovlari (faktlar, sozlamalar, xabarlar, eslatmalar, xabarlar soni) | `database.py` |
 | Tugmalar | `buttons.py` |
 | Ping server | `server.py` |
+| Til aniqlash (ingliz/o'zbek) va modelga til eslatmasi | `til.py`, `character.py` (BASE, LANG_RULE) |
+| Inglizcha xatolarni tuzatish (/tuzat on/off) | `fixmode.py`, `character.py` (FIX_RULE), `chat.py` |
+| /tarjima buyrug'i | `tarjima.py` |
+| Javob ritmi: uzunlik, "hm, kutgin" qisqa xabari | `ritm.py` |
+| Fikr tizimi (👎/👍, /fikr) | `fikr.py`, `buttons.py` |
+| Chuqur suhbat rejimi (/chuqur on/off): xavfsizlik tekshiruvi, kuchli model, xotiraga yozilmaydi | `chuqur.py`, `character.py` (DEEP_RULE), `config.py` (DEEP_MODEL, DEEP_DAILY, CRISIS_LINE), `chat.py` (kancha) |
+| Jonlantirish (mascot sahifasi): hodisalar `/anim` orqali beriladi (env ANIM_SECRET, ANIM_ORIGIN) | `anim.py`, `server.py`, `chat.py`, `loops.py`, papka `anim/` (index.html, img/reze) |
+| Gemma zaxira modeli va yengil vazifalar (GEMMA_MODEL=off bilan o'chadi) | `config.py`, `ai.py` |
 
-Ishga tushirish: `python bot.py`. Yangi baza ustunlari: `schema.sql` oxiridagi `alter table` qatorlari.
+Ishga tushirish: `python bot.py`. Yangi baza ustunlari: `schema.sql` oxiridagi `alter table` qatorlari (mavjud bazada ham xavfsiz ishga tushadi, B variant ustunlari ham shunda).
+Repoga faqat shu papkadagi fayllar yuklanadi: `*.py.md` nusxalar va testlar kerak emas.

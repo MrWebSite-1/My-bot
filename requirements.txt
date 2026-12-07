@@ -1,7 +1,7 @@
-python-telegram-bot
-google-genai>=2.25.0
+python-telegram-bot>=20.8,<23
+google-genai>=2.25.0,<4
 edge-tts
-supabase
+supabase>=2.0,<3
 httpx
 numpy
 soundfile

@@ -13,7 +13,7 @@ gen() vazifalari:
 - 429 (limit) bo'lsa darhol keyingi model.
 - 400 INVALID_ARGUMENT (oxirgi xabar model rolida) bo'lsa bitta "davom eting" qo'shib qayta urinish.
 """
-import asyncio, os, itertools, time
+import asyncio, os, itertools, re, time
 from google import genai
 from google.genai import types
 from config import FALLBACKS
@@ -33,6 +33,11 @@ GEMMA_TIMEOUT = 20  # Gemma uchun qisqaroq: band bo'lsa tez keyingi modelga o'ta
 RETRY_WAIT = 5      # 503 dan keyin kutish
 _SEM = asyncio.Semaphore(MAX_CONC)
 _RR = itertools.count()
+
+
+def _code(s, *codes):
+    """Xato matnida HTTP kod alohida son sifatida bormi ('500' ni '15000' ichidan topmaydi)."""
+    return any(re.search(r"(?<!\d)%d(?!\d)" % c, s) for c in codes)
 
 
 _COOL = {}   # model -> qaysi vaqtgacha o'tkazib yuboriladi (faqat Gemma)
@@ -140,22 +145,22 @@ async def gen(models=None, **kw):
             except Exception as e:
                 last = e
                 s_ = str(e)
-                if "429" in s_ or "RESOURCE_EXHAUSTED" in s_:
+                if _code(s_, 429) or "RESOURCE_EXHAUSTED" in s_:
                     print("LIMIT, keyingi model:", model, s_[:80])
                     if gem:
                         _COOL[model] = time.time() + 60
                     break
-                if gem and any(k in s_ for k in ("503", "UNAVAILABLE", "500")):
+                if gem and (_code(s_, 503, 500) or "UNAVAILABLE" in s_):
                     print("GEMMA band (503), keyingi model:", model, s_[:60])
                     _COOL[model] = time.time() + 60
                     break
-                if any(k in s_ for k in ("503", "UNAVAILABLE", "500")):
+                if (_code(s_, 503, 500) or "UNAVAILABLE" in s_):
                     print("QAYTA URINISH:", model, s_[:80])
                     if attempt == 0:
                         await asyncio.sleep(RETRY_WAIT)
                         continue
                     break
-                bad = "400" in s_ or "INVALID_ARGUMENT" in s_
+                bad = _code(s_, 400) or "INVALID_ARGUMENT" in s_
                 if gem and bad and not fold and any(
                         w in s_.lower() for w in ("instruction", "developer", "system")):
                     fold = True

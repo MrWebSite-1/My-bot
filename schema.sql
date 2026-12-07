@@ -75,3 +75,9 @@ alter table settings add column if not exists sticker_labels text;
 
 -- Fikr tizimi (/fikr, 👎/👍): har chat uchun JSON matn
 alter table settings add column if not exists feedback text;
+
+-- Tuzatish rejimi (/tuzat on|off): inglizcha xatolarni tuzatish
+alter table settings add column if not exists fix_mode boolean default true;
+
+-- Chuqur suhbat rejimi (/chuqur on|off)
+alter table settings add column if not exists deep_mode boolean default false;

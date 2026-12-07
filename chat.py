@@ -439,6 +439,9 @@ async def _handle_core(update, ctx, gx):
     st, pack = {}, {}
     try:
         st = await asyncio.to_thread(get_settings, cid)
+        if cid > 0 and msg.text and st.get("deep_mode") is True:
+            from chuqur import deep_turn   # chuqur suhbat: alohida yo'l (chuqur.py)
+            return await deep_turn(update, ctx, st)
         pack = await get_pack(ctx.bot, st)
         history = await asyncio.to_thread(get_history, cid)
         history, gap_min = _history_gap(history)
