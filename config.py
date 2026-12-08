@@ -156,11 +156,12 @@ ANIM_ORIGIN = os.environ.get("ANIM_ORIGIN", "").strip().rstrip("/")
 
 
 # ---- Chuqur suhbat rejimi (chuqur.py) ----
-# DEEP_MODEL bo'lmasa CHAT_MODEL ishlatiladi; ikkalasi ham bo'lmasa rejim yoqilmaydi.
+# DEEP_MODEL (vergul bilan bir nechta bo'lishi mumkin, masalan: gemini-3.8-flash,gemini-3.7-flash)
+# bo'lmasa CHAT_MODEL ishlatiladi; ikkalasi ham bo'lmasa rejim yoqilmaydi.
 # Zaxira (flash-lite, Gemma) ATAYIN ishlatilmaydi: sifat tushmasin.
 _dm = (os.environ.get("DEEP_MODEL", "").strip()
        or os.environ.get("CHAT_MODEL", "").strip())
-DEEP_MODELS = [_dm] if _dm else []
+DEEP_MODELS = [m.strip() for m in _dm.split(",") if m.strip()]   # vergul bilan bir nechta: navbat bo'yicha
 try:
     DEEP_DAILY = max(1, int(os.environ.get("DEEP_DAILY", "20")))
 except ValueError:
