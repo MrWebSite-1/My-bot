@@ -166,5 +166,10 @@ try:
     DEEP_DAILY = max(1, int(os.environ.get("DEEP_DAILY", "20")))
 except ValueError:
     DEEP_DAILY = 20
+# Chuqur rejimda model uzoqroq "o'ylaydi": bitta so'rov uchun kutish (soniya).
+try:
+    DEEP_TIMEOUT = max(30, int(os.environ.get("DEEP_TIMEOUT", "90")))
+except ValueError:
+    DEEP_TIMEOUT = 90
 # Favqulodda yordam matni (ixtiyoriy), masalan "Favqulodda xizmat: 112". O'zingiz tekshirib yozing.
 CRISIS_LINE = os.environ.get("CRISIS_LINE", "").strip()

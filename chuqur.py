@@ -24,7 +24,7 @@ from google.genai import types
 
 from ai import gen, SAFETY
 from character import BASE, DEEP_RULE
-from config import TZ, DEEP_MODELS, DEEP_DAILY, CRISIS_LINE
+from config import TZ, DEEP_MODELS, DEEP_DAILY, DEEP_TIMEOUT, CRISIS_LINE
 from database import get_settings, update_setting, list_facts
 from utils import order_facts
 
@@ -196,7 +196,8 @@ async def deep_turn(update, ctx, st):
     cfg = types.GenerateContentConfig(
         system_instruction=system, safety_settings=SAFETY)  # Gemini 3.x: temperature berilmaydi
     try:
-        r = await gen(models=DEEP_MODELS, contents=contents, config=cfg)
+        r = await gen(models=DEEP_MODELS, contents=contents, config=cfg,
+                      timeout=DEEP_TIMEOUT)
         answer = (r.text or "").strip()
     except Exception as e:
         print("DEEP xato:", repr(e))

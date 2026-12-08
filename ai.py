@@ -107,15 +107,16 @@ def _tmo(model):
     return GEMMA_TIMEOUT if _is_gemma(model) else TIMEOUT
 
 
-async def _call(model, kw):
+async def _call(model, kw, tmo=None):
     async with _SEM:
         return await asyncio.wait_for(
             client.aio.models.generate_content(model=model, **kw),
-            timeout=_tmo(model))
+            timeout=tmo or _tmo(model))
 
 
 async def gen(models=None, **kw):
     kw.pop("model", None)
+    tmo = kw.pop("timeout", None)   # ixtiyoriy: shu so'rov uchun vaqt chegarasi (soniya)
     last = None
     for model in _order(models or FALLBACKS):
         gem = _is_gemma(model)
@@ -123,7 +124,7 @@ async def gen(models=None, **kw):
         for attempt in range(2):
             try:
                 t0 = time.time()
-                resp = await _call(model, _gemma_kw(kw, fold) if gem else kw)
+                resp = await _call(model, _gemma_kw(kw, fold) if gem else kw, tmo)
                 if (resp.text or "").strip():
                     print("MODEL OK:", model, str(round(time.time() - t0, 1)) + "s")
                     return resp
